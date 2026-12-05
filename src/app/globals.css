@@ -6,28 +6,32 @@
  * All colours are defined once here as Tailwind theme tokens
  * (e.g. `bg-paper`, `text-ink`, `border-line`, `text-brand`).
  */
+
 @theme {
-  --color-paper: #faf9f6; /* page background */
-  --color-surface: #ffffff; /* cards */
-  --color-ink: #0f172a; /* primary text */
-  --color-ink-soft: #475569; /* secondary text */
-  --color-line: #e2e8f0; /* hairline borders */
+  --color-paper: #faf9f6;
+  --color-surface: #ffffff;
+  --color-ink: #243b53;
+  --color-ink-soft: #62758a;
+  --color-line: #e5e1dc;
 
-  --color-brand: #4f46e5; /* indigo: actions */
-  --color-brand-deep: #312e81; /* indigo: headings, logo */
-  --color-brand-soft: #eef2ff;
+  --color-brand: #334e68;
+  --color-brand-deep: #243b53;
+  --color-brand-soft: #edf2f6;
 
-  --color-verified: #059669; /* emerald: verified / aligned */
-  --color-verified-ink: #047857; /* darker emerald for text (AA contrast) */
-  --color-verified-soft: #ecfdf5;
+  --color-verified: #15806d;
+  --color-verified-ink: #116653;
+  --color-verified-soft: #e9f5f0;
 
-  --color-credit: #d97706; /* amber: credits / caution */
-  --color-credit-ink: #92400e; /* darker amber for text (AA contrast) */
-  --color-credit-soft: #fffbeb;
+  --color-credit: #b77936;
+  --color-credit-ink: #87551f;
+  --color-credit-soft: #fbf2e6;
 
-  --color-danger: #e11d48; /* rose: report / penalty */
-  --color-danger-ink: #be123c;
-  --color-danger-soft: #fff1f2;
+  --color-danger: #c45b70;
+  --color-danger-ink: #a13e55;
+  --color-danger-soft: #fbedf0;
+
+  --color-rose: #d98b9c;
+  --color-rose-soft: #f8e8ec;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
