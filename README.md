@@ -1,6 +1,10 @@
-# Veritas
+# Beyond the Swipe
 
-High-trust, anti-ghosting matchmaking for verified 2020–2023 graduates. Veritas replaces swipe volume with transparent dealbreaker alignment, a three-step Co-Op scenario, protected chat, and a refundable commitment deposit.
+**Meet with intention.** A thoughtful matchmaking platform for verified 2020–2023 graduates.
+
+Beyond the Swipe replaces swipe volume with curated compatibility, practical Co-Op scenarios, intentional conversations, and a refundable commitment deposit that makes mutual effort matter.
+
+---
 
 ## Run locally
 
@@ -19,6 +23,8 @@ npm run typecheck   # TypeScript only
 npm test            # focused unit and business-rule tests
 ```
 
+---
+
 ## Demo accounts
 
 The login page provides one-click access to the fictional seeded personas. Every demo account uses `Veritas@123`:
@@ -31,13 +37,17 @@ The login page provides one-click access to the fictional seeded personas. Every
 
 Use the **Demo** menu in the navbar to switch personas, fast-forward a match for ghosting settlement, or reset the seeded demo data.
 
+---
+
 ## Product flows
 
-- `/discover` shows curated editorial dossiers, explainable compatibility dimensions, and dealbreaker warnings.
-- `/matches` runs the three practical Co-Op scenarios before protected chat unlocks.
-- `/store` demonstrates relocation passes, curated mixers, and capped non-withdrawable Trust Credit top-ups.
-- `/safety` demonstrates PII masking, consent/data rights, Block & Report, and the report audit log.
-- `/evaluator` is the founder walkthrough for acquisition, unit economics, safety, and live code edits.
+- **`/discover`** shows curated editorial dossiers, explainable compatibility dimensions, and dealbreaker warnings.
+- **`/matches`** runs the three practical Co-Op scenarios before protected chat unlocks.
+- **`/store`** demonstrates relocation passes, curated mixers, and capped non-withdrawable Trust Credit top-ups.
+- **`/safety`** demonstrates PII masking, consent/data rights, Block & Report, and the report audit log.
+- **`/evaluator`** is the founder walkthrough for acquisition, unit economics, safety, and live code edits.
+
+---
 
 ## Architecture guide
 
@@ -51,3 +61,16 @@ The business rules are intentionally easy to change during a technical interview
 - `src/server/` contains the authorised persistence and application workflows; `src/app/actions/` contains server actions.
 
 The app is designed for serverless deployment: it does not depend on native SQLite or a writable server filesystem. PII filtering happens server-side, session cookies are httpOnly, and all member actions check ownership before mutating data.
+
+---
+
+## Attribution
+
+This application builds upon the **Veritas** matchmaking platform originally developed as an assignment demo. The core business logic, matching engine, trust system, and database schema are inherited from that foundation. Beyond the Swipe extends and independently develops this work with:
+
+- Complete brand identity redesign
+- Premium UI/UX transformation
+- Enhanced user experience across all routes
+- Additional features and refinements
+
+**eLitmus verification, payments, and mixers remain simulated.** All seed profiles are fictional. This is a demonstration application.

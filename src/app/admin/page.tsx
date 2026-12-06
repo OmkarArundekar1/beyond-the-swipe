@@ -28,38 +28,38 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       {params.reset && <p className="reveal mb-4 rounded-lg border border-verified/20 bg-verified-soft px-4 py-3 text-sm text-verified-ink">Demo data has been reset to its starting state.</p>}
       <p className="demo-note mb-6 text-sm">Includes seeded demo events and orders (marked below) so the dashboard is not empty. Real sign-ups and purchases made on this site are added live.</p>
 
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Totals">
+      <section className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4" aria-label="Totals">
         {[
           { label: "Members", value: data.totals.users, note: `${data.totals.active} active · ${data.totals.waitlisted} waitlisted · ${data.totals.suspended} suspended` },
           { label: "Gross revenue (simulated)", value: formatInr(data.totalGrossInr), note: `${formatInr(netOfGst)} net of ${MONETIZATION_PRICING.gstPercent}% GST` },
           { label: "Completed Co-Ops", value: data.funnel.find((f) => f.type === "coop_completed")?.count ?? 0, note: "North-star input: counted per person" },
           { label: "Open reports", value: openReports.length, note: `${SAFETY_RULES.maxReportsBeforeAutoHide} open reports auto-hide a profile` },
         ].map((card) => (
-          <div key={card.label} className="card p-5">
+          <div key={card.label} className="card-flat p-6">
             <p className="eyebrow">{card.label}</p>
-            <p className="tnum mt-2 font-serif text-3xl font-semibold">{card.value}</p>
-            <p className="mt-1 text-xs text-ink-soft">{card.note}</p>
+            <p className="tnum mt-3 font-serif text-5xl font-semibold">{card.value}</p>
+            <p className="mt-2 text-xs leading-relaxed text-ink-soft">{card.note}</p>
           </div>
         ))}
       </section>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-2">
+      <div className="mt-10 grid gap-6 lg:grid-cols-2">
         <section aria-labelledby="funnel">
-          <h2 id="funnel" className="mb-3 text-2xl font-semibold">Funnel</h2>
-          <ul className="card space-y-3 p-5">
+          <h2 id="funnel" className="mb-5 text-2xl font-semibold">Funnel</h2>
+          <ul className="card-flat space-y-4 p-6">
             {data.funnel.map((step, index) => {
               const previous = index > 0 ? data.funnel[index - 1].count : null;
               return (
                 <li key={step.type}>
-                  <div className="flex items-baseline justify-between gap-3 text-sm">
-                    <span className="font-medium">{step.label}</span>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="font-semibold">{step.label}</span>
                     <span className="tnum text-ink-soft">
                       <span className="font-semibold text-ink">{step.count}</span>
                       {previous ? ` · ${Math.round((step.count / previous) * 100)}% of previous step` : ""}
                       {step.seeded > 0 ? ` · ${step.seeded} seeded` : ""}
                     </span>
                   </div>
-                  <div className="mt-1 h-2 overflow-hidden rounded-full bg-line" aria-hidden>
+                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-line" aria-hidden>
                     <div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(100, (step.count / topOfFunnel) * 100)}%` }} />
                   </div>
                 </li>
@@ -69,7 +69,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         </section>
 
         <section aria-labelledby="revenue">
-          <h2 id="revenue" className="mb-3 text-2xl font-semibold">Orders and revenue</h2>
+          <h2 id="revenue" className="mb-5 text-2xl font-semibold">Orders and revenue</h2>
           <div className="table-wrap">
             <table className="ledger min-w-0">
               <thead><tr><th>Product</th><th className="text-right">Orders</th><th className="text-right">Gross</th></tr></thead>
@@ -92,18 +92,18 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               </tbody>
             </table>
           </div>
-          <p className="mt-2 text-xs text-ink-soft">All payments are simulated. Forfeited deposits never appear here: they are not revenue.</p>
+          <p className="mt-3 text-xs leading-relaxed text-ink-soft">All payments are simulated. Forfeited deposits never appear here: they are not revenue.</p>
         </section>
 
         <section aria-labelledby="hub-balance">
-          <h2 id="hub-balance" className="mb-3 text-2xl font-semibold">Gender balance by hub</h2>
+          <h2 id="hub-balance" className="mb-5 text-2xl font-semibold">Gender balance by hub</h2>
           <div className="table-wrap">
             <table className="ledger min-w-0">
               <thead><tr><th>Hub</th>{GENDERS.map((g) => <th key={g.id} className="text-right">{g.plural}</th>)}<th>Status</th></tr></thead>
               <tbody>
                 {data.hubs.map((hub) => (
                   <tr key={hub.hub}>
-                    <td className="font-medium">{hub.label}</td>
+                    <td className="font-semibold">{hub.label}</td>
                     {GENDERS.map((g) => <td key={g.id} className="tnum text-right">{hub.counts[g.id] ?? 0}</td>)}
                     <td><span className={hub.total === 0 ? "pill-neutral" : hub.balanced ? "pill-verified" : "pill-credit"}>{hub.total === 0 ? "Empty" : hub.balanced ? "Balanced" : `${hub.maxSharePercent}% skew`}</span></td>
                   </tr>
@@ -114,15 +114,15 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         </section>
 
         <section aria-labelledby="reliability">
-          <h2 id="reliability" className="mb-3 text-2xl font-semibold">Reliability distribution</h2>
-          <ul className="card space-y-3 p-5">
+          <h2 id="reliability" className="mb-5 text-2xl font-semibold">Reliability distribution</h2>
+          <ul className="card-flat space-y-4 p-6">
             {data.reliabilityBuckets.map((bucket) => (
               <li key={bucket.label}>
-                <div className="flex items-baseline justify-between text-sm">
-                  <span className="font-medium">{bucket.label}</span>
+                <div className="flex items-baseline justify-between">
+                  <span className="font-semibold">{bucket.label}</span>
                   <span className="tnum font-semibold">{bucket.count}</span>
                 </div>
-                <div className="mt-1 h-2 overflow-hidden rounded-full bg-line" aria-hidden>
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-line" aria-hidden>
                   <div className="h-full rounded-full bg-verified" style={{ width: `${(bucket.count / maxBucket) * 100}%` }} />
                 </div>
               </li>
@@ -131,10 +131,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         </section>
       </div>
 
-      <section className="mt-8" aria-labelledby="reports">
-        <h2 id="reports" className="mb-3 text-2xl font-semibold">Reports queue</h2>
+      <section className="mt-10" aria-labelledby="reports">
+        <h2 id="reports" className="mb-5 text-2xl font-semibold">Reports queue</h2>
         {data.reports.length === 0 ? (
-          <p className="card p-6 text-center text-sm text-ink-soft">No reports yet. To see this queue in action, log in as Arjun, open a match and use Block &amp; report.</p>
+          <p className="card-flat p-6 text-center leading-relaxed text-ink-soft">No reports yet. To see this queue in action, log in as Arjun, open a match and use Block &amp; report.</p>
         ) : (
           <div className="table-wrap">
             <table className="ledger">
@@ -144,26 +144,26 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                   <tr key={report.id}>
                     <td className="whitespace-nowrap text-ink-soft">{formatDate(report.createdAt)}</td>
                     <td>{report.reporterName}</td>
-                    <td className="font-medium">
+                    <td className="font-semibold">
                       {report.reportedName}
                       {report.reportedStatus === "suspended" && <span className="pill-danger ml-2">suspended</span>}
                     </td>
                     <td>
                       {reportReasonLabel(report.reason)}
-                      {report.details && <span className="block max-w-xs text-xs text-ink-soft">{report.details}</span>}
+                      {report.details && <span className="block max-w-xs text-xs leading-relaxed text-ink-soft">{report.details}</span>}
                     </td>
                     <td><span className={report.status === "open" ? "pill-credit" : "pill-neutral"}>{report.status}</span></td>
                     <td>
-                      <form action={resolveReportAction} className="flex flex-wrap gap-1.5">
+                      <form action={resolveReportAction} className="flex flex-wrap gap-2">
                         <input type="hidden" name="reportId" value={report.id} />
                         {report.status === "open" ? (
                           <>
-                            <SubmitButtonWithValue value="dismiss" label="Dismiss" className="btn-secondary min-h-8 px-2.5 py-1 text-xs" />
-                            <SubmitButtonWithValue value="warn" label="Warn" className="btn-secondary min-h-8 px-2.5 py-1 text-xs" />
-                            <SubmitButtonWithValue value="suspend" label="Suspend" className="btn-danger min-h-8 px-2.5 py-1 text-xs" />
+                            <SubmitButtonWithValue value="dismiss" label="Dismiss" className="btn-secondary min-h-8 px-3 py-1.5 text-xs" />
+                            <SubmitButtonWithValue value="warn" label="Warn" className="btn-secondary min-h-8 px-3 py-1.5 text-xs" />
+                            <SubmitButtonWithValue value="suspend" label="Suspend" className="btn-danger min-h-8 px-3 py-1.5 text-xs" />
                           </>
                         ) : report.reportedStatus === "suspended" && report.status === "suspended" ? (
-                          <SubmitButtonWithValue value="reinstate" label="Reinstate" className="btn-secondary min-h-8 px-2.5 py-1 text-xs" />
+                          <SubmitButtonWithValue value="reinstate" label="Reinstate" className="btn-secondary min-h-8 px-3 py-1.5 text-xs" />
                         ) : (
                           <span className="text-xs text-ink-soft">Resolved</span>
                         )}

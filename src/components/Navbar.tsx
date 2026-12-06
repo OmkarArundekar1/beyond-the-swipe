@@ -6,8 +6,8 @@ import { getHeaderStats } from "@/server/users";
 import { NavbarClient } from "./NavbarClient";
 
 /**
- * Server half of the navbar: loads the viewer and their chips (credits, reliability),
- * then hands plain data to the client half, which handles menus and the mobile drawer.
+ * Server component: loads the authenticated user and their stats,
+ * then passes clean data to the interactive client component.
  */
 export async function Navbar() {
   const user = await getCurrentUser();
@@ -18,7 +18,13 @@ export async function Navbar() {
     <NavbarClient
       viewer={
         user
-          ? { firstName: user.firstName ?? "Account", email: user.email, isAdmin: user.role === "admin", isMember, personaKey: user.isDemo ? user.seedKey : null }
+          ? {
+            firstName: user.firstName ?? "Account",
+            email: user.email,
+            isAdmin: user.role === "admin",
+            isMember,
+            personaKey: user.isDemo ? user.seedKey : null
+          }
           : null
       }
       credits={stats.credits}

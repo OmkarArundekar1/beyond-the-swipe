@@ -28,32 +28,55 @@ const CHAT_POLL_INTERVAL_MS = 4000;
 export function CoOpForm({ matchId, submitLabel, joinNote }: { matchId: string; submitLabel: string; joinNote: string | null }) {
   const form = useServerForm(submitCoOpAction);
   return (
-    <form onSubmit={form.onSubmit} className="space-y-5">
+    <form onSubmit={form.onSubmit} className="space-y-6">
       <input type="hidden" name="matchId" value={matchId} />
       {COOP_SCENARIOS.map((scenario, index) => (
-        <fieldset key={scenario.id} className="rounded-xl border border-line bg-surface p-4">
-          <legend className="px-1 text-xs font-semibold tracking-wider text-ink-soft uppercase">
+        <fieldset key={scenario.id} className="card-flat p-6">
+          <legend className="mb-3 text-xs font-semibold tracking-wider text-ink-soft uppercase">
             Scenario {index + 1} of {COOP_SCENARIOS.length} · {scenario.title}
           </legend>
-          <p className="font-serif text-lg text-ink">{scenario.prompt}</p>
-          <div className="mt-3 grid gap-2">
+          <p className="mb-5 font-serif text-lg leading-relaxed text-ink">{scenario.prompt}</p>
+          <div className="grid gap-3">
             {scenario.options.map((option) => (
-              <label key={option.id} className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-line px-3 py-2.5 text-sm has-checked:border-brand has-checked:bg-brand-soft">
-                <input type="radio" name={`option_${scenario.id}`} value={option.id} required className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-brand)]" />
-                {option.label}
+              <label
+                key={option.id}
+                className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-surface px-4 py-3.5 text-sm leading-relaxed transition-all has-checked:border-brand has-checked:bg-brand-soft has-checked:shadow-sm hover:border-brand/40"
+              >
+                <input
+                  type="radio"
+                  name={`option_${scenario.id}`}
+                  value={option.id}
+                  required
+                  className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-brand)]"
+                />
+                <span>{option.label}</span>
               </label>
             ))}
           </div>
-          <label htmlFor={`reason_${scenario.id}`} className="label mt-3">
-            Why? <span className="font-normal text-ink-soft">(optional, {COOP_REASON_MAX_LENGTH} characters)</span>
-          </label>
-          <input id={`reason_${scenario.id}`} name={`reason_${scenario.id}`} maxLength={COOP_REASON_MAX_LENGTH} className="input" placeholder="One line your match will see next to your choice" />
+          <div className="mt-5">
+            <label htmlFor={`reason_${scenario.id}`} className="label">
+              Why? <span className="font-normal text-ink-soft">(optional, {COOP_REASON_MAX_LENGTH} characters)</span>
+            </label>
+            <input
+              id={`reason_${scenario.id}`}
+              name={`reason_${scenario.id}`}
+              maxLength={COOP_REASON_MAX_LENGTH}
+              className="input"
+              placeholder="One line your match will see next to your choice"
+            />
+          </div>
         </fieldset>
       ))}
-      {joinNote && <p className="rounded-lg border border-credit/30 bg-credit-soft px-3 py-2 text-sm text-credit-ink">{joinNote}</p>}
+      {joinNote && (
+        <div className="rounded-xl border border-credit/30 bg-credit-soft p-5 text-sm leading-relaxed text-credit-ink">
+          {joinNote}
+        </div>
+      )}
       <FormMessage state={form.state} />
       <SubmitButton pending={form.pending} pendingText="Locking in…">{submitLabel}</SubmitButton>
-      <p className="text-xs text-ink-soft">Answers cannot be changed once submitted, and stay hidden from the other person until you have both answered.</p>
+      <p className="text-xs leading-relaxed text-ink-soft">
+        Answers cannot be changed once submitted, and stay hidden from the other person until you have both answered.
+      </p>
     </form>
   );
 }
@@ -111,36 +134,35 @@ export function Chat({ matchId, initial, canSend, partnerName }: { matchId: stri
   };
 
   return (
-    <section aria-label={`Chat with ${partnerName}`} className="card overflow-hidden">
-      <div className={`flex items-center gap-2 border-b border-line px-4 py-2.5 text-xs font-medium ${chat.shieldActive ? "bg-credit-soft text-credit-ink" : "bg-verified-soft text-verified-ink"}`} role="status">
-        {chat.shieldActive ? <Lock size={13} aria-hidden /> : <ShieldCheck size={13} aria-hidden />}
+    <section aria-label={`Chat with ${partnerName}`} className="card-flat overflow-hidden">
+      <div className={`flex items-center gap-2.5 border-b border-line px-5 py-3 text-xs font-semibold ${chat.shieldActive ? "bg-credit-soft text-credit-ink" : "bg-verified-soft text-verified-ink"}`} role="status">
+        {chat.shieldActive ? <Lock size={14} aria-hidden /> : <ShieldCheck size={14} aria-hidden />}
         <span data-testid="shield-status">Safety Shield · {chat.shieldText}</span>
       </div>
 
-      <div ref={listRef} className="flex max-h-[28rem] min-h-48 flex-col gap-2 overflow-y-auto px-4 py-4" aria-live="polite">
-        {chat.messages.length === 0 && <p className="m-auto text-sm text-ink-soft">No messages yet. Say hello: the Co-Op answers above are a good place to start.</p>}
+      <div ref={listRef} className="flex max-h-[32rem] min-h-56 flex-col gap-2.5 overflow-y-auto p-5" aria-live="polite">
+        {chat.messages.length === 0 && <p className="m-auto max-w-md text-center text-sm leading-relaxed text-ink-soft">No messages yet. Say hello—the Co-Op answers above are a good place to start.</p>}
         {chat.messages.map((message) =>
           message.kind === "system" ? (
-            <p key={message.id} className="mx-auto my-1 max-w-md rounded-full bg-paper px-3 py-1 text-center text-xs text-ink-soft">{message.body}</p>
+            <p key={message.id} className="mx-auto my-2 max-w-md rounded-full bg-paper px-4 py-1.5 text-center text-xs text-ink-soft">{message.body}</p>
           ) : (
             <div key={message.id} className={`flex ${message.mine ? "justify-end" : "justify-start"}`}>
-              <p
-                className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed break-words whitespace-pre-wrap ${
-                  message.mine ? "rounded-br-sm bg-brand-deep text-white" : "rounded-bl-sm border border-line bg-paper text-ink"
-                } ${message.kind === "closure" ? "italic" : ""}`}
+              <div
+                className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed break-words whitespace-pre-wrap ${message.mine ? "rounded-br-sm bg-brand-deep text-white shadow-sm" : "rounded-bl-sm border border-line bg-surface text-ink shadow-sm"
+                  } ${message.kind === "closure" ? "italic" : ""}`}
               >
-                {message.kind === "closure" && <span className="mb-0.5 block text-[10px] font-semibold tracking-wider uppercase not-italic opacity-75">Honest Closure</span>}
+                {message.kind === "closure" && <span className="mb-1.5 block text-[10px] font-semibold tracking-wider uppercase not-italic opacity-80">Honest Closure</span>}
                 {message.body}
-              </p>
+              </div>
             </div>
           ),
         )}
       </div>
 
       {canSend ? (
-        <form ref={formRef} onSubmit={onSubmit} className="border-t border-line p-3">
+        <form ref={formRef} onSubmit={onSubmit} className="border-t border-line p-4">
           <input type="hidden" name="matchId" value={matchId} />
-          <div className="flex items-end gap-2">
+          <div className="flex items-end gap-3">
             <label htmlFor="chat-body" className="sr-only">Message</label>
             <textarea
               id="chat-body"
@@ -149,7 +171,7 @@ export function Chat({ matchId, initial, canSend, partnerName }: { matchId: stri
               maxLength={1000}
               required
               placeholder={`Message ${partnerName}…`}
-              className="input max-h-32 min-h-10 flex-1 resize-y"
+              className="input max-h-32 min-h-11 flex-1 resize-y"
               onKeyDown={(event) => {
                 if (event.key === "Enter" && !event.shiftKey) {
                   event.preventDefault();
@@ -157,15 +179,15 @@ export function Chat({ matchId, initial, canSend, partnerName }: { matchId: stri
                 }
               }}
             />
-            <button type="submit" className="btn-primary px-3" disabled={sending} aria-label="Send message">
-              <Send size={16} aria-hidden />
+            <button type="submit" className="btn-primary px-4" disabled={sending} aria-label="Send message">
+              <Send size={18} aria-hidden />
             </button>
           </div>
-          {sendState && !sendState.ok && <div className="mt-2"><FormMessage state={sendState} /></div>}
+          {sendState && !sendState.ok && <div className="mt-3"><FormMessage state={sendState} /></div>}
           {sendState?.ok && sendState.message !== "Sent." && <p className="mt-2 text-xs text-credit-ink" role="status">{sendState.message}</p>}
         </form>
       ) : (
-        <p className="border-t border-line px-4 py-3 text-center text-sm text-ink-soft">This conversation is closed.</p>
+        <p className="border-t border-line px-5 py-4 text-center text-sm text-ink-soft">This conversation is closed.</p>
       )}
     </section>
   );
