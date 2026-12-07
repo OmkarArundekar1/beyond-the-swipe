@@ -11,3 +11,8 @@ next-env.d.ts
 .pglite
 coverage
 .env*
+!.env.example
+!.env.local.example
+.neon
+
+audit*.txt

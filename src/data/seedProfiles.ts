@@ -1,8 +1,8 @@
 /**
  * SEED DATA — every person here is FICTIONAL.
  * ===========================================
- * 12 scripted demo profiles (6 women, 6 men) + 3 login personas (Arjun, Ananya, Rohan)
- * + 1 founder/admin account. Names, emails, eLitmus IDs and percentiles are invented.
+ * 12 scripted demo profiles (6 women, 6 men) + 3 login personas (Arjun, Ananya, Rohan).
+ * Names, emails, eLitmus IDs and percentiles are invented.
  *
  * "Scripted" means: when a real visitor starts a Co-Op with the profile, it joins and
  * answers automatically, and sends short canned chat replies, so a single evaluator
@@ -10,10 +10,17 @@
  *
  * `behavior: "goes_silent"` profiles join and answer the Co-Op but never reply in chat,
  * so an evaluator can see ghosting compensation with the Fast-forward demo tool.
+ *
+ * SECURITY NOTE: DEMO_PASSWORD is used only for local development seeding.
+ * Production/preview deployments must use `npm run provision-admin` with
+ * environment-variable credentials instead.
  */
 import type { NonNegotiables } from "@/data/nonNegotiables";
 
-/** Password for every demo account. Shown on the login page in demo mode. */
+/**
+ * Password for demo consumer accounts (not for admin).
+ * @internal Only used by seeding scripts, never exposed in production UI.
+ */
 export const DEMO_PASSWORD = "Veritas@123";
 
 export type SeedProfile = {
@@ -449,15 +456,11 @@ export const SEED_PROFILES: SeedProfile[] = [
   },
 ];
 
-/** The founder / admin account (no consumer profile). */
-export const SEED_ADMIN = { key: "founder", email: "founder@elitmus-demo.in", firstName: "Founder" };
-
 /** The demo logins shown on /login and in the navbar persona switcher. */
 export const DEMO_PERSONAS = [
   { key: "arjun", label: "Arjun", tag: "High Trust", email: "arjun.2022@elitmus-demo.in", blurb: "One Co-Op waiting for his answers and one open chat with 4 messages. Try the Safety Shield here." },
   { key: "ananya", label: "Ananya", tag: "Relocating Grad", email: "ananya.2023@elitmus-demo.in", blurb: "No matches yet. Start a fresh Co-Op and buy the Relocation Cohort Pass." },
   { key: "rohan", label: "Rohan", tag: "Low Reliability", email: "rohan.2021@elitmus-demo.in", blurb: "Below the reliability threshold: hidden from feeds, cannot start new Co-Ops, and has one invitation that lets him recover." },
-  { key: "founder", label: "Founder", tag: "Admin", email: "founder@elitmus-demo.in", blurb: "Founder dashboard: funnel, revenue, reports queue." },
 ] as const;
 
 /**

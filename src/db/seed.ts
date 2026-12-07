@@ -1,19 +1,26 @@
 /**
  * SEEDING (idempotent: safe to run any number of times)
  * =====================================================
- *   seedDatabase()   -> registry + demo accounts + demo state.   `npm run db:seed`
- *   resetDemoData()  -> restores ONLY the seeded demo accounts.  `npm run db:reset-demo`
- *                       and the "Reset Demo Data" button.
+ *   seedDemoAccounts()  -> registry + demo consumer accounts + demo state. `npm run seed-demo`
+ *   resetDemoData()     -> restores ONLY the seeded demo accounts.         `npm run db:reset-demo`
+ *                          and the "Reset Demo Data" button.
+ *
+ * IMPORTANT: These functions create ONLY demo consumer accounts. They never create
+ * or modify administrator accounts. Use `npm run provision-admin` to create a secure
+ * admin account with environment-variable credentials.
  *
  * resetDemoData never touches accounts created by real sign-ups: it only removes
  * matches where BOTH people are demo accounts, and ledger rows of demo accounts
  * that are not tied to a match with a real user.
+ *
+ * LEGACY: seedDatabase() is preserved for backward compatibility but should not be
+ * used in production. It creates an admin account with the demo password.
  */
 import bcrypt from "bcryptjs";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { BUSINESS_RULES } from "@/config/businessRules";
 import { COOP_SCENARIOS } from "@/data/coopScenarios";
-import { ARJUN_SEED_CHAT, DEMO_PASSWORD, SEED_ADMIN, SEED_PROFILES, SPARE_REGISTRY_IDS } from "@/data/seedProfiles";
+import { ARJUN_SEED_CHAT, DEMO_PASSWORD, SEED_PROFILES, SPARE_REGISTRY_IDS } from "@/data/seedProfiles";
 import { db, type Tx } from "./client";
 import { blocks, coopAnswers, creditTransactions, elitmusRegistry, events, matches, messages, mixerBookings, orders, reliabilityEvents, reports, users } from "./schema";
 
@@ -25,8 +32,11 @@ export function pairKeyFor(a: string, b: string): string {
   return [a, b].sort().join(":");
 }
 
-/** Creates or refreshes every seeded account and returns a map of seed key -> user id. */
-async function upsertSeedUsers(tx: Tx): Promise<Record<string, string>> {
+/**
+ * Creates or refreshes demo consumer accounts only (excludes admin).
+ * Returns a map of seed key -> user id.
+ */
+async function upsertDemoUsers(tx: Tx): Promise<Record<string, string>> {
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
   const now = new Date();
   const idByKey: Record<string, string> = {};
@@ -34,8 +44,8 @@ async function upsertSeedUsers(tx: Tx): Promise<Record<string, string>> {
   for (const p of SEED_PROFILES) {
     const profile = {
       passwordHash,
-      role: "user",
-      status: "active",
+      role: "user" as const,
+      status: "active" as const,
       isDemo: true,
       isScripted: true,
       seedKey: p.key,
@@ -69,13 +79,37 @@ async function upsertSeedUsers(tx: Tx): Promise<Record<string, string>> {
       .onConflictDoUpdate({ target: elitmusRegistry.elitmusId, set: { claimedByUserId: rows[0].id } });
   }
 
-  // Founder / admin: no consumer profile.
-  const admin = { passwordHash, role: "admin", status: "active", isDemo: true, isScripted: false, seedKey: SEED_ADMIN.key, firstName: SEED_ADMIN.firstName, referralCode: "FOUNDER" };
-  const adminRows = await tx.insert(users).values({ email: SEED_ADMIN.email, ...admin }).onConflictDoUpdate({ target: users.email, set: admin }).returning({ id: users.id });
-  idByKey[SEED_ADMIN.key] = adminRows[0].id;
-
   // Spare IDs that evaluators can use to sign up. Never overwrites an ID someone already claimed.
   await tx.insert(elitmusRegistry).values(SPARE_REGISTRY_IDS).onConflictDoNothing();
+  return idByKey;
+}
+
+/**
+ * LEGACY: Creates demo users AND admin account with demo password.
+ * @deprecated Use upsertDemoUsers() for demo seeding and provision-admin script for admin.
+ */
+async function upsertSeedUsersLegacy(tx: Tx): Promise<Record<string, string>> {
+  const idByKey = await upsertDemoUsers(tx);
+  const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
+
+  // UNSAFE: Creates admin with demo password. Only for local development compatibility.
+  const admin = {
+    passwordHash,
+    role: "admin" as const,
+    status: "active" as const,
+    isDemo: true,
+    isScripted: false,
+    seedKey: "founder",
+    firstName: "Founder",
+    referralCode: "FOUNDER",
+  };
+  const adminRows = await tx
+    .insert(users)
+    .values({ email: "founder@elitmus-demo.in", ...admin })
+    .onConflictDoUpdate({ target: users.email, set: admin })
+    .returning({ id: users.id });
+  idByKey["founder"] = adminRows[0].id;
+
   return idByKey;
 }
 
@@ -208,18 +242,35 @@ async function insertSeedAnswers(tx: Tx, matchId: string, userId: string, seedKe
 }
 
 /**
- * Restores the seeded demo accounts to their starting state.
- * Never touches accounts created by real sign-ups.
+ * Seeds ONLY demo consumer accounts (12 fictional profiles) and their interactions.
+ * Never creates or modifies administrator accounts.
+ * Safe to run multiple times (idempotent).
  */
-export async function resetDemoData(): Promise<void> {
+export async function seedDemoAccounts(): Promise<void> {
   await db.transaction(async (tx) => {
-    const idByKey = await upsertSeedUsers(tx);
+    const idByKey = await upsertDemoUsers(tx);
     await clearDemoState(tx, Object.values(idByKey));
     await writeDemoState(tx, idByKey);
   });
 }
 
-/** Seeds the registry, the demo accounts and the demo state. Idempotent. */
+/**
+ * Restores the seeded demo accounts to their starting state.
+ * Never touches accounts created by real sign-ups or administrator accounts.
+ */
+export async function resetDemoData(): Promise<void> {
+  await seedDemoAccounts();
+}
+
+/**
+ * LEGACY: Seeds demo accounts AND creates admin with demo password.
+ * @deprecated Use seedDemoAccounts() + provision-admin script instead.
+ * Only exists for backward compatibility with existing local development.
+ */
 export async function seedDatabase(): Promise<void> {
-  await resetDemoData();
+  await db.transaction(async (tx) => {
+    const idByKey = await upsertSeedUsersLegacy(tx);
+    await clearDemoState(tx, Object.values(idByKey));
+    await writeDemoState(tx, idByKey);
+  });
 }

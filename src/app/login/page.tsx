@@ -6,7 +6,7 @@ import { CredentialsForm } from "@/components/forms/AuthForms";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { APP_NAME } from "@/config/brand";
 import { DEMO_SETTINGS } from "@/config/businessRules";
-import { DEMO_PASSWORD, DEMO_PERSONAS } from "@/data/seedProfiles";
+import { DEMO_PERSONAS } from "@/data/seedProfiles";
 import { getCurrentUser } from "@/server/auth";
 
 export const metadata: Metadata = { title: "Log in" };
@@ -33,7 +33,7 @@ export default async function LoginPage() {
           <p className="eyebrow">For evaluators</p>
           <h2 id="demo-logins" className="mt-1 text-2xl font-semibold">One-click demo logins</h2>
           <p className="mt-2 text-sm text-ink-soft">
-            All four accounts are fictional seed data. The password for each is <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-ink">{DEMO_PASSWORD}</code>.
+            All three accounts are fictional seed data. Use the one-click login buttons below to explore different user scenarios.
           </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {DEMO_PERSONAS.map((persona) => (

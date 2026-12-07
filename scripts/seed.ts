@@ -1,9 +1,22 @@
 /**
  * `npm run db:seed` — creates the simulated eLitmus registry, the fictional demo
  * accounts and their starting state. Safe to run repeatedly.
- * Requires DATABASE_URL (run `npm run db:push` first to create the tables).
+ *
+ * LEGACY: This script uses seedDatabase() which creates an admin account with the
+ * demo password. For production/preview deployments, use:
+ *   1. npm run db:push
+ *   2. npm run provision-admin
+ *   3. npm run seed-demo
+ *
+ * Required environment variables:
+ *   DATABASE_URL - PostgreSQL connection string
+ *
+ * Environment loading priority:
+ *   1. Already-set environment variables (Vercel, shell, CI)
+ *   2. .env.local (local development)
+ *   3. .env (defaults)
  */
-import "dotenv/config";
+import "./load-env";
 import { seedDatabase } from "../src/db/seed";
 
 seedDatabase()
